@@ -1,3 +1,4 @@
+"""BookProvider: the database holding one book's results, named <strategy>_<universe>."""
 from eqdesk.providers.base_provider import BaseProvider
 from eqdesk.strategy.afactorstrategy import AFactorStrategy
 
