@@ -1,3 +1,6 @@
+"""MongoDb: a thin wrapper over one MongoDB database (connect, find, insert, upsert, index, drop).
+
+Default host localhost:27017. Reads return plain dicts without `_id`."""
 import logging
 from typing import Any, Dict, List, Optional
 from pymongo import MongoClient, errors
@@ -9,6 +12,7 @@ logger = logging.getLogger("LocalMongoManager")
 
 
 class MongoDb:
+    """One database by name. Call connect() before use and close() after (Book does both as a context manager)."""
 
     def __init__(self, name:str, host: str = "localhost", port: int = 27017):
         """Initializes a shared connection pool to the local MongoDB instance."""

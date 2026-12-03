@@ -15,6 +15,8 @@ class UniverseType(Enum):
 
 @dataclass(frozen=True)
 class Universe:
+    """region; index_size: the top N stocks by the universe type's rank each quarter; holdings: how many of
+    them the strategy holds (None = all). name is <short>_<TYPE>_<index_size> and names the book."""
     region: Regions
     index_size: int
     universe_type: UniverseType = UniverseType.VOLUME
