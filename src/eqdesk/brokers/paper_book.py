@@ -11,10 +11,15 @@ MIN_TRADE = 0.0001  # a rebalance skips trades smaller than 0.01% of the book
 
 
 def paper_book_name(strategy) -> str:
+    """The paper book's database name: <strategy>_<universe>_paper."""
     return f"{strategy.name}_{strategy.universe.name}_paper"
 
 
 class PaperBook:
+    """A paper account for one strategy, stored in its own database <strategy>_<universe>_paper.
+
+    first_buy() buys the allocations with START_CASH; rebalance() trades to new weights;
+    revalue() marks holdings to new prices; save() writes the ledger."""
 
     def __init__(self, strategy, database=None):
         name = paper_book_name(strategy)

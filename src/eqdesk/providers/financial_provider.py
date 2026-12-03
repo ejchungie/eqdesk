@@ -1,3 +1,4 @@
+"""FinancialProvider: a region's financial statements, <REGION>_financials."""
 from eqdesk.data_definitions.regions import Regions
 from eqdesk.providers.base_provider import BaseProvider
 

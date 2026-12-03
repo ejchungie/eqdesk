@@ -1,3 +1,4 @@
+"""ASingleFactorStrategy: a strategy over one SingleFactor."""
 ## Desk specific
 from eqdesk.strategy.afactorstrategy import AFactorStrategy
 from eqdesk.data_definitions.universe import Universe
@@ -11,6 +12,7 @@ from typing import List
 import numpy as np
 
 class ASingleFactorStrategy(AFactorStrategy):
+    """Subclass it and set `factor` (a factorframe SingleFactor instance)."""
 
     def __init__(self,name:str,
                 portfolio:BasePortfolio,

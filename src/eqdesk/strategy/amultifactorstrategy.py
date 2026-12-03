@@ -1,3 +1,4 @@
+"""AMultiFactorStrategy: a strategy over several factors, combined by factorframe's composites."""
 ## Desk specific
 from eqdesk.strategy.afactorstrategy import AFactorStrategy
 from eqdesk.data_definitions.universe import Universe
@@ -17,6 +18,7 @@ from typing import List
 import numpy as np
 
 class AMultiFactorStrategy(AFactorStrategy):
+    """Subclass it and list the factors; timeframe, delay and memory configure the composites."""
 
     def __init__(self,name:str,
                 portfolio:BasePortfolio,
@@ -45,6 +47,8 @@ class AMultiFactorStrategy(AFactorStrategy):
             return all_ticker_finals.copy()
     
     def model_calculations(self,normalized_factor_dataframe:DataFrame):
+        """Runs the corr, mean and regression composites on normalized factors (plus `return`); returns
+        their rows stacked, with a model_name column."""
         
         models = {
              "corr":CorrCompositeFactor(self.timeframe,self.delay,self.memory),
