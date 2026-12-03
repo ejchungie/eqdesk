@@ -1,0 +1,16 @@
+# Python
+.venv/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+dist/
+build/
+# Never published: keys, local data, outputs
+.env
+.env.*
+data/
+outputs/
+*.sqlite
+.ipynb_checkpoints/
+.vscode/
+.idea/
