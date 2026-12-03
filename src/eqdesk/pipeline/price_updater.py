@@ -12,6 +12,9 @@ def plain_days(dates: pd.Series) -> pd.Series:
 
 
 class PriceUpdater:
+    """database: a MongoDb for the region's prices. feed: your data source, with latest_day(today),
+    stocks(tickers, start, end) and benchmark(start, end) returning
+    DataFrames with date (and ticker), `errors` (ticker -> message) and `source`."""
 
     def __init__(self, database, feed):
         self.database, self.feed = database, feed

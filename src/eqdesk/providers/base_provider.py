@@ -1,3 +1,4 @@
+"""BaseProvider: one named MongoDB database; the other providers only choose the name."""
 from eqdesk.database.mongodb import MongoDb
 
 

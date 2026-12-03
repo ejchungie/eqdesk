@@ -1,3 +1,4 @@
+"""PriceProvider: a region's prices database, <REGION>_prices (prices, index, market, tickers)."""
 from eqdesk.data_definitions.regions import Regions
 from eqdesk.providers.base_provider import BaseProvider
 

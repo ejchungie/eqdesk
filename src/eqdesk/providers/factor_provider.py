@@ -1,3 +1,4 @@
+"""FactorProvider: a region's factor database, <REGION>_factors (one collection per factor)."""
 from eqdesk.data_definitions.regions import Regions
 from eqdesk.providers.base_provider import BaseProvider
 

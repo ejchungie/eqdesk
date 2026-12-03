@@ -1,3 +1,4 @@
+"""Book: one strategy on its universe, with the databases it reads (prices, factors, financials) and writes (its book)."""
 from eqdesk.strategy.afactorstrategy import AFactorStrategy
 from eqdesk.providers.factor_provider import FactorProvider
 from eqdesk.providers.price_provider import PriceProvider
