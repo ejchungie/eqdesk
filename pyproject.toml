@@ -1,15 +1,32 @@
 [project]
 name = "eqdesk"
-version = "0.1.0"
+version = "0.1.1"
 description = "Run factor strategies as paper books: strategies, paper broker, book checks."
 license = "MIT"
 readme = "README.md"
+authors = [{name = "chung-ejy", email = "avocadoedevs@gmail.com"}]
+keywords = ["finance", "factor investing", "paper trading", "backtesting", "mongodb"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Financial and Insurance Industry",
+    "Intended Audience :: Science/Research",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Office/Business :: Financial :: Investment",
+    "Operating System :: OS Independent",
+]
 requires-python = ">=3.13"
 dependencies = [
     "pandas>=3.0.3,<4.0.0",
     "pymongo>=4.17.0,<5.0.0",
-    "factorframe @ git+https://github.com/ejchungie/factorframe.git@v0.1.0",
+    "factorframe>=0.1.1,<0.2",
 ]
+
+[project.urls]
+Homepage = "https://github.com/ejchungie/eqdesk"
+Repository = "https://github.com/ejchungie/eqdesk"
+Issues = "https://github.com/ejchungie/eqdesk/issues"
+Changelog = "https://github.com/ejchungie/eqdesk/blob/main/CHANGELOG.md"
 
 [tool.poetry]
 packages = [{include = "eqdesk", from = "src"}]
