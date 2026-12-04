@@ -4,6 +4,7 @@ from eqdesk.providers.factor_provider import FactorProvider
 from eqdesk.providers.price_provider import PriceProvider
 from eqdesk.providers.book_provider import BookProvider
 from eqdesk.providers.financial_provider import FinancialProvider
+from eqdesk.checks.year_gaps import YearGapError, factor_rows, year_gaps
 
 import pandas as pd
 from pandas import DataFrame
@@ -81,6 +82,19 @@ class Book(object):
             else:
                 print(ticker,"missing data",len(price_docs),len(normalized_docs))
         return pd.DataFrame(prices), pd.DataFrame(normalized)
+
+    def check_year_gaps(self, factors: DataFrame):
+        """The final check before a load is saved: raises YearGapError if any ticker in the loaded factors
+        (ticker, date, one column per factor) has a year with no prices or no factor values in its span.
+        Cleaning gap tickers out is the caller's job; the book only refuses them."""
+        names = [factor.name for factor in self.strategy.factors]
+        gaps = [year_gaps(factor_rows(factors, names), "factors")]
+        for ticker in sorted(set(factors["ticker"])) if not factors.empty else []:
+            dates = self.price_provider.database.find_unique_values("prices", "date", {"ticker": ticker})
+            gaps.append(year_gaps(pd.DataFrame({"ticker": ticker, "date": dates}), "prices"))
+        found = pd.concat([gap for gap in gaps if not gap.empty] or [gaps[0]], ignore_index=True)
+        if not found.empty:
+            raise YearGapError(found)
 
     def results(self,collection:str) -> DataFrame:
         """A saved collection from the book database, e.g. "portfolios" or "allocations"."""
