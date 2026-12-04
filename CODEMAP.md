@@ -38,7 +38,7 @@ Only `database/mongodb.py` talks to MongoDB; nothing in the package downloads da
 | `strategy/asinglefactorstrategy.py` | `ASingleFactorStrategy`: one factor, normalize_factors |
 | `strategy/amultifactorstrategy.py` | `AMultiFactorStrategy`: several factors, model_calculations (corr, mean, regression) |
 | `strategy/constituents.py` | `quarterly_members`, `members_only`, `held_prices`: point-in-time index members |
-| `book/book.py` | `Book`: context manager over the providers; reads data, saves results |
+| `book/book.py` | `Book`: context manager over the providers; reads data, saves results; `check_year_gaps` before a load is saved |
 | `brokers/base_broker.py` | `BaseBroker` contract |
 | `brokers/paper.py` | `Paper`: fills orders at given prices with region fees, writes to the ledger |
 | `brokers/book_ledger.py` | `BookLedger`: cash, positions, trades, value history; load and save |
@@ -51,6 +51,7 @@ Only `database/mongodb.py` talks to MongoDB; nothing in the package downloads da
 | `checks/inputs.py` | point-in-time members, skipped stocks, benchmark coverage |
 | `checks/performance.py` | holdings count, weights, contributions, recalculated metrics, concentration |
 | `checks/prices.py` | bad prices, missing days, daily moves, stale prices |
+| `checks/year_gaps.py` | `year_gaps`, `factor_rows`, `YearGapError`: a year with no prices or factor values inside a ticker's span |
 | `checks/statements.py` | filed before use, statement jumps |
 | `checks/trades.py` | `PaperData`; ledger cash and shares, totals, fill prices, refused orders, fees, rebalance weights, paper vs backtest |
 

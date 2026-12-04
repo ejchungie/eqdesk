@@ -92,7 +92,7 @@ flowchart LR
 | Providers | `providers/` | pick database names: `<REGION>_prices`, `<REGION>_factors`, `<REGION>_financials`, `<strategy>_<universe>` |
 | Paper trading | `brokers/` | `Paper` broker, `BookLedger`, `PaperBook` (database `<strategy>_<universe>_paper`), `PaperReader` |
 | Price updates | `pipeline/price_updater.py` | `PriceUpdater(database, feed).update(tickers, today)` |
-| Checks | `checks/` | functions returning `CheckResult` (pass / warn / fail, message, rows) |
+| Checks | `checks/` | functions returning `CheckResult` (pass / warn / fail, message, rows); `year_gaps` finds tickers that skip a year, and `book.check_year_gaps(factors)` raises `YearGapError` before a load is saved |
 | Trading costs | `data_definitions/trading_costs.py` | buy and sell cost rates by region (estimates) |
 
 ### Data layout in MongoDB
