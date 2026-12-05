@@ -125,3 +125,7 @@ flowchart LR
 
 - [CODEMAP.md](CODEMAP.md): every file and where to change what.
 - [CHANGELOG.md](CHANGELOG.md): releases.
+
+## Docs
+- [Architecture](docs/ARCHITECTURE.md): what it does, layers, data flow, how to run and test, setup, where to start
+- [Class diagrams](docs/CLASSES.md): made by `class_diagrams.py` from the code
