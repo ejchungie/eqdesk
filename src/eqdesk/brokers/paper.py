@@ -1,4 +1,6 @@
 """The pretend broker: fills orders at the prices it is given, with fees, and keeps its book's ledger."""
+from collections.abc import Mapping
+
 import pandas as pd
 from pandas import DataFrame
 
@@ -12,9 +14,13 @@ ROUNDING = 1e-9  # lets an order for exactly all the cash or all the shares thro
 
 class Paper(BaseBroker):
 
-    def __init__(self, region: Regions, ledger: BookLedger, slippage: float = 0.0):
-        """slippage is a share of the price (0.001 = 0.1%). 0 by default: the US cost already includes the spread."""
-        self._region, self.ledger, self.slippage, self.costs = region, ledger, slippage, COSTS[region]
+    def __init__(self, region: Regions, ledger: BookLedger, slippage: float = 0.0,
+                 costs: Mapping[str, float] | None = None):
+        """Create a paper broker with injectable regional costs and slippage."""
+        self._region = region
+        self.ledger = ledger
+        self.slippage = slippage
+        self.costs = dict(COSTS[region] if costs is None else costs)
         self.date, self.prices = None, {}
 
     @property

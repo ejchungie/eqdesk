@@ -1,6 +1,6 @@
 [project]
 name = "eqdesk"
-version = "0.2.0"
+version = "0.3.0"
 description = "Desk infrastructure for portfolio books, paper brokerage, and book checks."
 license = "MIT"
 readme = "README.md"

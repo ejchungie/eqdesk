@@ -93,7 +93,7 @@ classDiagram
 
 ## src/eqdesk/checks
 
-`Status` (result.py), `CheckResult` (result.py), `CheckSettings` (settings.py), `PaperData` (trades.py), `YearGapError` (year_gaps.py)
+`Status` (result.py), `CheckResult` (result.py), `CheckDocument` (result.py), `CheckSpec` (registry.py), `PaperData` (ledger.py)
 
 ```mermaid
 classDiagram
@@ -110,14 +110,20 @@ classDiagram
         +to_document()
         +line()
     }
-    class CheckSettings {
-        daily_move_limit
-        limit_is_hard
-        stale_days
-        statement_jump
-        has_filing_dates
-        dividends
-        +1 more fields
+    class CheckDocument {
+        name
+        status
+        message
+        broken_rows
+        sample
+        note
+        +from_result()
+        +to_dict()
+    }
+    class CheckSpec {
+        name
+        function
+        +run()
     }
     class PaperData {
         account
@@ -125,9 +131,6 @@ classDiagram
         positions
         value
         holdings_history
-    }
-    class YearGapError {
-        +__init__()
     }
     CheckResult --> Status
 ```

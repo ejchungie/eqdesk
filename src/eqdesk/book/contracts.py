@@ -2,6 +2,17 @@
 
 from typing import Protocol
 
+from eqdesk.data_definitions.regions import Regions
+
+
+class UniverseLike(Protocol):
+    """The universe fields required by generic desk infrastructure."""
+
+    name: str
+    region: Regions
+    index_size: int
+    number_of_holdings: int
+
 
 class BookStrategy(Protocol):
     """The strategy information needed by a desk book.
@@ -11,4 +22,4 @@ class BookStrategy(Protocol):
     """
 
     name: str
-    universe: object
+    universe: UniverseLike

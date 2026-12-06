@@ -1,10 +1,12 @@
 # Changelog
 
-## 0.2.0 (unreleased)
+## 0.3.0 (unreleased)
 
 - Removed FactorFrame and factor-strategy ownership from eqdesk.
 - Added the generic `BookStrategy` contract; factor-aware books and strategy interpretation now belong to the consuming application.
 - Moved factor-aware book behavior and tests into the consuming application.
+- Removed research-specific input, statement, and year-gap checks from eqdesk.
+- Universal checks now live in allocation, price, ledger, and execution registries.
 
 ## 0.1.3 (2026-12-04)
 

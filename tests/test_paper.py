@@ -120,6 +120,12 @@ def test_slippage_moves_the_fill_against_us():
     assert paper.sell("A", 50.0).iloc[0]["fill_price"] == pytest.approx(9.9)
 
 
+def test_costs_can_be_injected_for_a_desk_policy():
+    paper = broker(costs={"buy": 0.0, "sell": 0.01})
+
+    assert paper.buy("A", 100.0).iloc[0]["fee"] == 0.0
+
+
 def test_fills_since_skips_earlier_and_refused_orders():
     paper = broker()
     paper.buy("A", 100.0)
