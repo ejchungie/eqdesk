@@ -9,7 +9,6 @@ from eqdesk.checks.year_gaps import YearGapError, factor_rows, year_gaps
 import pandas as pd
 from pandas import DataFrame
 
-
 class Book(object):
     """A strategy applied to its universe, with the data it needs.
 
