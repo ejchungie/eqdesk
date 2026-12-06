@@ -1,8 +1,8 @@
 # eqdesk
 
-Run factor strategies as books. eqdesk sits on top of [factorframe](https://github.com/ejchungie/factorframe):
-factorframe computes factors, weights and backtests; eqdesk adds the desk around them.
-- **Strategies** pick each quarter's stocks from a ranked index, using only what was known then.
+Run portfolio books and paper-trading infrastructure. eqdesk is a generic desk layer; a consuming application
+such as a research application interprets research and passes it a strategy or target allocations.
+- **Books** read and write portfolio data in MongoDB.
 - A **paper broker** trades a book with fees and keeps a full ledger.
 - A **Book** reads and writes a strategy's data in MongoDB.
 - **Price updates** add new prices from your own data feed.
@@ -13,61 +13,30 @@ Status: early (0.x); the API can change between minor versions. MIT licence. Pyt
 ## Install
 
 ```bash
-pip install eqdesk          # installs factorframe too
+pip install eqdesk
 ```
 
 The strategy and backtest parts run on plain DataFrames. Book, the providers, PaperBook and PriceUpdater
 need a MongoDB server (default `localhost:27017`).
 
-## Quickstart (no database needed)
+## Quickstart
 
 ```python
-from pandas import DataFrame
-
-from factorframe.data_definitions.financials import generate_financial_dummy_data
-from factorframe.factor.single_factor import SingleFactor
-from factorframe.metric.metric import Metrics
-from factorframe.portfolio.allocation_type import AllocationType
-from factorframe.portfolio.factor_portfolio import FactorPortfolio
-from factorframe.portfolio.weighting import WeightingType
-from factorframe.utils.timeframe import TimeFrame
-
 from eqdesk.data_definitions.regions import Regions
 from eqdesk.data_definitions.universe import Universe
-from eqdesk.strategy.asinglefactorstrategy import ASingleFactorStrategy
+from eqdesk.book.book import Book
 
-
-class EquityToAssets(SingleFactor):
-    name = "equity_to_assets"
-    timeframe = TimeFrame.QUARTER
-    factor_delay = 1
-    factor_memory = 1
-
-    def factor_calculations(self, data: DataFrame) -> DataFrame:
-        data["factor"] = data["total_equity"] / data["total_assets"]
-        return data.dropna(subset=["date"])[["date", "ticker", "factor"]]
-
-
-class EquityToAssetsStrategy(ASingleFactorStrategy):
-    factor = EquityToAssets()
-
-
-# 20 stocks; each quarter the 10 most traded form the index and the strategy holds 5 of them
 universe = Universe(Regions.UNITED_STATES, index_size=10, holdings=5)
-portfolio = FactorPortfolio(TimeFrame.QUARTER, WeightingType.FACTOR, AllocationType.INDEXING)
-strategy = EquityToAssetsStrategy("example", portfolio, universe, TimeFrame.QUARTER)
 
-financials = generate_financial_dummy_data(num_tickers=20, num_years=5)
-factors = strategy.factor.calculate(financials)
-prices = financials[["date", "ticker", "price"]].assign(volume=1000)
-index = financials.assign(year=financials["date"].dt.year, quarter=financials["date"].dt.quarter)
-index["volume_rank"] = index.groupby(["year", "quarter"])["volume"].rank(ascending=False, method="first")
-index = index[["year", "quarter", "ticker", "volume_rank"]]
+class Strategy:
+    name = "example"
+    universe = universe
 
-result = strategy.historical_performance(factors, prices, index)
-print(strategy.universe.name, Metrics(periods_per_year=4).calculate(result.dropna(subset=["weight"])))
-# <universe name> {'total_return': ..., 'annualized_volatility': ..., 'sharpe_ratio': ..., 'max_drawdown': ...}
+with Book(Strategy()) as book:
+    allocations = book.latest_allocations()
 ```
+
+Factor calculations, factor providers, and backtests belong in the consuming application.
 
 ## How it fits together
 
@@ -87,12 +56,12 @@ flowchart LR
 |---|---|---|
 | Region | `data_definitions/regions.py` | a market; prefixes its databases (`UNITED_STATES_prices`) |
 | Universe | `data_definitions/universe.py` | region + index size + how many to hold; its `name` (`<short>_<TYPE>_<size>`) names the book |
-| Strategy | `strategy/` | a factor (or several) + a factorframe portfolio + a Universe |
+| Strategy | consuming application | translates research into targets and provides a Universe |
 | Book | `book/book.py` | a strategy plus its databases: `with Book(strategy) as book:` |
-| Providers | `providers/` | pick database names: `<REGION>_prices`, `<REGION>_factors`, `<REGION>_financials`, `<strategy>_<universe>` |
+| Providers | `providers/` | pick database names: `<REGION>_prices`, `<REGION>_financials`, `<strategy>_<universe>` |
 | Paper trading | `brokers/` | `Paper` broker, `BookLedger`, `PaperBook` (database `<strategy>_<universe>_paper`), `PaperReader` |
 | Price updates | `pipeline/price_updater.py` | `PriceUpdater(database, feed).update(tickers, today)` |
-| Checks | `checks/` | functions returning `CheckResult` (pass / warn / fail, message, rows); `year_gaps` finds tickers that skip a year, and `book.check_year_gaps(factors)` raises `YearGapError` before a load is saved |
+| Checks | `checks/` | functions returning `CheckResult` (pass / warn / fail, message, rows) |
 | Trading costs | `data_definitions/trading_costs.py` | buy and sell cost rates by region (estimates) |
 
 ### Data layout in MongoDB
@@ -107,8 +76,7 @@ flowchart LR
 
 ## Extending it
 
-- **A strategy:** subclass `ASingleFactorStrategy` (set `factor`) or `AMultiFactorStrategy` (list `factors`).
-  Override `strategy_specific` to change how members and prices are picked.
+- **A consuming application:** translate research into target allocations or orders, then pass them to the desk.
 - **A data feed for PriceUpdater:** an object with `latest_day(today)`, `stocks(tickers, start, end)`,
   `benchmark(start, end)` (DataFrames with date and, for stocks, ticker), `errors` (dict) and `source` (str).
 - **A real broker:** subclass `BaseBroker`; record fills in a `BookLedger` so the trade checks still apply.

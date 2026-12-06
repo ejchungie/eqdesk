@@ -1,11 +1,11 @@
 [project]
 name = "eqdesk"
-version = "0.1.4"
-description = "Run factor strategies as paper books: strategies, paper broker, book checks."
+version = "0.2.0"
+description = "Desk infrastructure for portfolio books, paper brokerage, and book checks."
 license = "MIT"
 readme = "README.md"
 authors = [{name = "chung-ejy", email = "avocadoedevs@gmail.com"}]
-keywords = ["finance", "factor investing", "paper trading", "backtesting", "mongodb"]
+keywords = ["finance", "portfolio", "paper trading", "backtesting", "mongodb"]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Financial and Insurance Industry",
@@ -19,7 +19,6 @@ requires-python = ">=3.13"
 dependencies = [
     "pandas>=3.0.3,<4.0.0",
     "pymongo>=4.17.0,<5.0.0",
-    "factorframe==0.3.0",
 ]
 
 [project.urls]

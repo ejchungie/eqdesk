@@ -7,18 +7,19 @@ renamed or split.
 
 ```mermaid
 flowchart TD
-  FF["factorframe<br/>factors · portfolio · backtest · metrics"] --> STR["strategy<br/>members per quarter, backtest"]
+  STR["consumer strategy contract"] --> PR
   DD["data_definitions<br/>Regions · Universe · trading costs"] --> STR
   DB["database<br/>MongoDb"] --> PR["providers<br/>database names"]
-  STR --> PR
   PR --> BK["book<br/>Book"]
   STR --> BK
   DB --> BR["brokers<br/>Paper · BookLedger · PaperBook · PaperReader"]
   DD --> BR
   DB --> PL["pipeline<br/>PriceUpdater"]
-  CK["checks<br/>book checks"] --> FF
   DD --> CK
 ```
+
+The consuming application owns factor calculations, factor providers, and strategy interpretation. eqdesk's
+desk infrastructure accepts a small strategy contract (`name`, `universe`) and does not depend on FactorFrame.
 
 Only `database/mongodb.py` talks to MongoDB; nothing in the package downloads data (feeds are passed in).
 
@@ -32,13 +33,10 @@ Only `database/mongodb.py` talks to MongoDB; nothing in the package downloads da
 | `data_definitions/trading_costs.py` | `COSTS`: buy and sell cost rates by region |
 | `database/mongodb.py` | `MongoDb`: connect, find, insert, upsert, last_document, create_index, delete, drop, close |
 | `providers/base_provider.py` | `BaseProvider`: one database by name |
-| `providers/price_provider.py`, `factor_provider.py`, `financial_provider.py` | `<REGION>_prices`, `_factors`, `_financials` |
+| `providers/price_provider.py`, `financial_provider.py` | `<REGION>_prices`, `_financials` |
 | `providers/book_provider.py` | `<strategy>_<universe>` |
-| `strategy/afactorstrategy.py` | `AFactorStrategy`: strategy_specific, historical_performance, recommendations |
-| `strategy/asinglefactorstrategy.py` | `ASingleFactorStrategy`: one factor, normalize_factors |
-| `strategy/amultifactorstrategy.py` | `AMultiFactorStrategy`: several factors, model_calculations (corr, mean, regression) |
-| `strategy/constituents.py` | `quarterly_members`, `members_only`, `held_prices`: point-in-time index members |
-| `book/book.py` | `Book`: context manager over the providers; reads data, saves results; `check_year_gaps` before a load is saved |
+| `book/contracts.py` | `BookStrategy`: the minimal strategy protocol needed by a desk book |
+| `book/book.py` | `Book`: context manager over desk providers; reads data and saves results |
 | `brokers/base_broker.py` | `BaseBroker` contract |
 | `brokers/paper.py` | `Paper`: fills orders at given prices with region fees, writes to the ledger |
 | `brokers/book_ledger.py` | `BookLedger`: cash, positions, trades, value history; load and save |
@@ -51,7 +49,7 @@ Only `database/mongodb.py` talks to MongoDB; nothing in the package downloads da
 | `checks/inputs.py` | point-in-time members, skipped stocks, benchmark coverage |
 | `checks/performance.py` | holdings count, weights, contributions, recalculated metrics, concentration |
 | `checks/prices.py` | bad prices, missing days, daily moves, stale prices |
-| `checks/year_gaps.py` | `year_gaps`, `factor_rows`, `YearGapError`: a year with no prices or factor values inside a ticker's span |
+| `checks/year_gaps.py` | `year_gaps`: a year with no price data inside a ticker's span |
 | `checks/statements.py` | filed before use, statement jumps |
 | `checks/trades.py` | `PaperData`; ledger cash and shares, totals, fill prices, refused orders, fees, rebalance weights, paper vs backtest |
 
@@ -70,7 +68,7 @@ Run: `pytest` from the repo root (about 3 s, no MongoDB needed).
 
 | Change | Where |
 |---|---|
-| How quarterly members are picked | `strategy/constituents.py`, `AFactorStrategy.strategy_specific` |
+| How research becomes targets | the consuming application |
 | What a book saves or reads | `book/book.py` |
 | Database names | `providers/` |
 | Fees | `data_definitions/trading_costs.py` |

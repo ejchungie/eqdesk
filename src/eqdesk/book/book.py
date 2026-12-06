@@ -1,10 +1,8 @@
-"""Book: one strategy on its universe, with the databases it reads (prices, factors, financials) and writes (its book)."""
-from eqdesk.strategy.afactorstrategy import AFactorStrategy
-from eqdesk.providers.factor_provider import FactorProvider
+"""Generic desk book: portfolio state, prices, financials, and book results."""
+from eqdesk.book.contracts import BookStrategy
 from eqdesk.providers.price_provider import PriceProvider
 from eqdesk.providers.book_provider import BookProvider
 from eqdesk.providers.financial_provider import FinancialProvider
-from eqdesk.checks.year_gaps import YearGapError, factor_rows, year_gaps
 
 import pandas as pd
 from pandas import DataFrame
@@ -12,22 +10,20 @@ from pandas import DataFrame
 class Book(object):
     """A strategy applied to its universe, with the data it needs.
 
-    The Book owns the providers: it reads prices and factors and writes only to its own book
-    database (e.g. <strategy>_<universe>, eq #55). Strategies never touch a provider.
-    Use it as `with Book(strategy) as book:` to open and close all three connections.
+    The Book owns the desk providers and writes only to its own book database
+    (e.g. <strategy>_<universe>, eq #55). It does not interpret factors.
+    Product-specific books can add providers and research behavior by subclassing it.
     """
 
-    def __init__(self,strategy:AFactorStrategy):
+    def __init__(self, strategy: BookStrategy):
         self.strategy = strategy
         region = strategy.universe.region
-        self.factor_provider = FactorProvider(region)
         self.price_provider = PriceProvider(region)
         self.book_provider = BookProvider(strategy)
         self.financial_provider = FinancialProvider(region)  # statements, read by the book checks (eq #58)
 
     def _databases(self):
-        return (self.price_provider.database, self.factor_provider.database, self.book_provider.database,
-                self.financial_provider.database)
+        return (self.price_provider.database, self.book_provider.database, self.financial_provider.database)
 
     def __enter__(self):
         for database in self._databases():
@@ -49,25 +45,6 @@ class Book(object):
         rows = self.price_provider.database.find_many("index",{"volume_rank":{"$lte":index_size}})
         return sorted({row["ticker"] for row in rows if row.get("ticker")})
 
-    def ticker_factors(self,ticker:str) -> DataFrame:
-        """The strategy's factors for one ticker, one column per factor, merged on date and ticker.
-        A factor that fails to load is recorded in the book's "errors" collection and skipped."""
-        frames = []
-        for factor in self.strategy.factors:
-            try:
-                records = self.factor_provider.database.find_many(factor.name,{"ticker":ticker})
-                if records:
-                    frames.append(pd.DataFrame(records).drop(columns=["_id"],errors="ignore")
-                                  .rename(columns={"factor":factor.name}))
-            except Exception as e:
-                self.book_provider.database.insert_one("errors",{"ticker":ticker,"factor":factor.name,"message":str(e)})
-        if not frames:
-            return DataFrame()
-        merged = frames[0]
-        for frame in frames[1:]:
-            merged = merged.merge(frame,on=["date","ticker"],how="left",validate="one_to_one")
-        return merged
-
     def prices_and_normalized(self,tickers:list[str] | None = None) -> tuple[DataFrame,DataFrame]:
         """Prices and saved normalized_data for every ticker (default: the universe) that has both;
         a ticker missing either is printed and skipped."""
@@ -81,19 +58,6 @@ class Book(object):
             else:
                 print(ticker,"missing data",len(price_docs),len(normalized_docs))
         return pd.DataFrame(prices), pd.DataFrame(normalized)
-
-    def check_year_gaps(self, factors: DataFrame):
-        """The final check before a load is saved: raises YearGapError if any ticker in the loaded factors
-        (ticker, date, one column per factor) has a year with no prices or no factor values in its span.
-        Cleaning gap tickers out is the caller's job; the book only refuses them."""
-        names = [factor.name for factor in self.strategy.factors]
-        gaps = [year_gaps(factor_rows(factors, names), "factors")]
-        for ticker in sorted(set(factors["ticker"])) if not factors.empty else []:
-            dates = self.price_provider.database.find_unique_values("prices", "date", {"ticker": ticker})
-            gaps.append(year_gaps(pd.DataFrame({"ticker": ticker, "date": dates}), "prices"))
-        found = pd.concat([gap for gap in gaps if not gap.empty] or [gaps[0]], ignore_index=True)
-        if not found.empty:
-            raise YearGapError(found)
 
     def results(self,collection:str) -> DataFrame:
         """A saved collection from the book database, e.g. "portfolios" or "allocations"."""

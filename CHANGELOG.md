@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0 (unreleased)
+
+- Removed FactorFrame and factor-strategy ownership from eqdesk.
+- Added the generic `BookStrategy` contract; factor-aware books and strategy interpretation now belong to the consuming application.
+- Moved factor-aware book behavior and tests into the consuming application.
+
 ## 0.1.3 (2026-12-04)
 
 - `checks/year_gaps.py`: `year_gaps(rows, source)` lists tickers with a year of no data between their first and

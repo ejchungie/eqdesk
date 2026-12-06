@@ -14,16 +14,13 @@ classDiagram
         +__init__()
         +constituents()
         +tickers()
-        +ticker_factors()
         +prices_and_normalized()
-        +check_year_gaps()
         +results()
         +latest_allocations()
         +9 more methods()
     }
-    Book --> AFactorStrategy
+    Book --> BookStrategy
     Book --> BookProvider
-    Book --> FactorProvider
     Book --> FinancialProvider
     Book --> PriceProvider
 ```
@@ -193,7 +190,7 @@ classDiagram
 
 ## src/eqdesk/providers
 
-`BaseProvider` (base_provider.py), `BookProvider` (book_provider.py), `FactorProvider` (factor_provider.py), `FinancialProvider` (financial_provider.py), `PriceProvider` (price_provider.py)
+`BaseProvider` (base_provider.py), `BookProvider` (book_provider.py), `FinancialProvider` (financial_provider.py), `PriceProvider` (price_provider.py)
 
 ```mermaid
 classDiagram
@@ -201,9 +198,6 @@ classDiagram
         +__init__()
     }
     class BookProvider {
-        +__init__()
-    }
-    class FactorProvider {
         +__init__()
     }
     class FinancialProvider {
@@ -214,44 +208,8 @@ classDiagram
     }
     BaseProvider --> MongoDb
     BaseProvider <|-- BookProvider
-    BookProvider --> AFactorStrategy
-    BaseProvider <|-- FactorProvider
-    FactorProvider --> Regions
     BaseProvider <|-- FinancialProvider
     FinancialProvider --> Regions
     BaseProvider <|-- PriceProvider
     PriceProvider --> Regions
-```
-
-## src/eqdesk/strategy
-
-`AFactorStrategy` (afactorstrategy.py), `AMultiFactorStrategy` (amultifactorstrategy.py), `ASingleFactorStrategy` (asinglefactorstrategy.py)
-
-```mermaid
-classDiagram
-    class AFactorStrategy {
-        +__init__()
-        +factors()
-        +normalize_factors()
-        +strategy_specific()
-        +historical_performance()
-        +recommendations()
-    }
-    class AMultiFactorStrategy {
-        +__init__()
-        +factors()
-        +normalize_factors()
-        +model_calculations()
-    }
-    class ASingleFactorStrategy {
-        +__init__()
-        +factor()
-        +factors()
-        +normalize_factors()
-    }
-    AFactorStrategy --> Universe
-    AFactorStrategy <|-- AMultiFactorStrategy
-    AMultiFactorStrategy --> Universe
-    AFactorStrategy <|-- ASingleFactorStrategy
-    ASingleFactorStrategy --> Universe
 ```
