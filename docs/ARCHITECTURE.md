@@ -5,9 +5,8 @@ The short tour for someone taking over the code. More detail is in:
 - [CODEMAP.md](../CODEMAP.md): every file and where to change what.
 
 ## What it does
-eqdesk runs factor strategies as **books**. It sits on top of [factorframe](https://github.com/ejchungie/factorframe):
-factorframe computes factors, weights and backtests, and eqdesk adds the desk around them:
-- **Strategies** pick each quarter's stocks from a ranked index, using only what was known at the time.
+eqdesk provides generic **desk infrastructure**. A consuming application interprets research and
+passes the desk a strategy or target allocations:
 - A **paper broker** trades a book with fees and keeps a full ledger.
 - A **Book** reads and writes a strategy's data in MongoDB.
 - **Price updates** add new prices from a data feed you pass in.
@@ -18,7 +17,7 @@ factorframe computes factors, weights and backtests, and eqdesk adds the desk ar
 ```mermaid
 flowchart LR
     subgraph Upstream
-        ff[factorframe<br/>factors, portfolio, backtest, metrics]
+        app[consumer application<br/>research, factors, targets]
     end
     subgraph Strategy
         dd[data_definitions<br/>Regions, Universe, trading costs] --> str[strategy<br/>members per quarter]
@@ -32,14 +31,14 @@ flowchart LR
     subgraph Checks
         ck[checks<br/>CheckResult per test]
     end
-    ff --> str --> bk
+    app --> str --> bk
     db --> br
     ff --> ck
 ```
 
 | Package | Owns | Rule |
 |---|---|---|
-| `strategy/` | `AFactorStrategy` and its single- and multi-factor subclasses; `constituents.py` picks each quarter's members | Uses only data known at the time |
+| consuming application | factor calculations, research, and target construction | Uses only data known at the time |
 | `book/` | `Book`: what a strategy saves and reads | |
 | `providers/` | Database names per region and kind (prices, statements, factors, books) | |
 | `brokers/` | `Paper` (the broker interface), `PaperBook` (trades with fees), `BookLedger`, `PaperReader` | Trading rules (minimum trade, start cash) live in `paper_book.py` |
@@ -60,10 +59,9 @@ MongoDB server (default `localhost:27017`). There are no environment variables o
 ## Releases
 - Branches: `main` (releases), `ai_dev` (agents) and `dev` (maintainer). `ai_dev` merges into `main` with `--no-ff`, on the maintainer's OK.
 - SemVer tags `vX.Y.Z` with a CHANGELOG entry. A tag on `main` publishes to PyPI (`.github/workflows/publish.yml`), and CI runs the tests (`ci.yml`).
-- A change that needs factorframe lands there first and is released, then this repo raises its requirement.
+- The desk package remains independent of research-framework versions.
 
 ## Where to start
-1. The README quickstart: a backtest with no database.
-2. `src/eqdesk/strategy/afactorstrategy.py`: the strategy base class.
-3. `src/eqdesk/book/book.py` and `src/eqdesk/brokers/paper_book.py`: a book and its paper trading.
+1. `src/eqdesk/book/contracts.py`: the strategy boundary.
+2. `src/eqdesk/book/book.py` and `src/eqdesk/brokers/paper_book.py`: a book and its paper trading.
 4. Class diagrams: [CLASSES.md](CLASSES.md).

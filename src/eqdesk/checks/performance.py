@@ -1,7 +1,7 @@
 """Performance checks for one book (eq #57): can its saved allocations, portfolios and performance be trusted?
 
 Each check takes plain frames read through the Book and returns a CheckResult; none touches a database.
-Contributions are recomputed here on purpose, apart from factorframe's Metrics, so a slip in either one shows.
+Contributions are recomputed here independently from the research application, so a slip in either calculation shows.
 """
 import pandas as pd
 
