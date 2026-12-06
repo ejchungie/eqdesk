@@ -14,7 +14,7 @@ logger = logging.getLogger("LocalMongoManager")
 class MongoDb:
     """One database by name. Call connect() before use and close() after (Book does both as a context manager)."""
 
-    def __init__(self, name:str, host: str = "localhost", port: int = 27017):
+    def __init__(self, name: str, host: str = "localhost", port: int = 27017):
         """Initializes a shared connection pool to the local MongoDB instance."""
         self.host = host
         self.port = port
@@ -65,10 +65,10 @@ class MongoDb:
         result = collection.update_one(query, {"$set": document}, upsert=True)
         return result.acknowledged
 
-    def find_unique_values(self, collection_name: str, field_name: str, query: Dict = {}) -> List[Any]:
+    def find_unique_values(self, collection_name: str, field_name: str, query: Optional[Dict] = None) -> List[Any]:
         """Finds unique values for a specific field, optionally filtered by a query."""
         collection = self._get_collection(collection_name)
-        return collection.distinct(field_name, filter=query)    
+        return collection.distinct(field_name, filter=query or {})
 
     def find_one(
         self, collection_name: str, query: Dict[str, Any]
@@ -80,17 +80,17 @@ class MongoDb:
     def find_many(
         self,
         collection_name: str,
-        query: Dict[str, Any] = {},
+        query: Optional[Dict[str, Any]] = None,
         limit: int = 0,
     ) -> List[Dict[str, Any]]:
         """Finds documents matching the query parameter with optional limiting."""
         collection = self._get_collection(collection_name)
-        cursor = collection.find(query, {"_id": 0}).limit(limit)
+        cursor = collection.find(query or {}, {"_id": 0}).limit(limit)
         return list(cursor)
 
-    def last_document(self, collection_name: str, sort_field: str, query: Dict[str, Any] = {}) -> Optional[Dict[str, Any]]:
+    def last_document(self, collection_name: str, sort_field: str, query: Optional[Dict[str, Any]] = None) -> Optional[Dict[str, Any]]:
         """The matching document with the highest value in a field, or None."""
-        rows = self._get_collection(collection_name).find(query, {"_id": 0}).sort(sort_field, DESCENDING).limit(1)
+        rows = self._get_collection(collection_name).find(query or {}, {"_id": 0}).sort(sort_field, DESCENDING).limit(1)
         return next(iter(rows), None)
 
     def create_index(
@@ -169,6 +169,7 @@ class MongoDb:
 
     def close(self):
         """Closes the entire underlying connection pool safely."""
-        self.client.close()
+        if hasattr(self, "client"):
+            self.client.close()
         logger.info("MongoDB client instance closed.")
 

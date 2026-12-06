@@ -36,22 +36,24 @@ Only `database/mongodb.py` talks to MongoDB; nothing in the package downloads da
 | `providers/price_provider.py`, `financial_provider.py` | `<REGION>_prices`, `_financials` |
 | `providers/book_provider.py` | `<strategy>_<universe>` |
 | `book/contracts.py` | `BookStrategy`: the minimal strategy protocol needed by a desk book |
-| `book/book.py` | `Book`: context manager over desk providers; reads data and saves results |
+| `book/collections.py` | `Collection`: canonical book collection names |
+| `book/repository.py` | `BookReader` and `BookWriter`: read/write services behind the Book façade |
+| `book/book.py` | `Book`: injectable façade and exception-safe provider session |
 | `brokers/base_broker.py` | `BaseBroker` contract |
 | `brokers/paper.py` | `Paper`: fills orders at given prices with region fees, writes to the ledger |
 | `brokers/book_ledger.py` | `BookLedger`: cash, positions, trades, value history; load and save |
 | `brokers/paper_book.py` | `PaperBook`: first_buy, rebalance, revalue, save; `paper_book_name` |
 | `brokers/paper_reader.py` | `PaperReader`: read-only view of a paper book (for dashboards) |
 | `pipeline/price_updater.py` | `PriceUpdater`: new prices and benchmark rows from a feed; `plain_days` |
-| `checks/result.py` | `Status`, `CheckResult` (judge, accept, to_document, line) |
-| `checks/settings.py` | `CheckSettings`: per-market rules |
+| `checks/result.py` | `Status`, `CheckResult`, `CheckDocument`, and `CheckRenderer` |
+| `checks/registry.py` | `CheckSpec`: immutable callable metadata used by check enums |
+| `checks/allocation.py` | `AllocationCheck`: holdings-count, weight, and return-contribution invariants |
+| `checks/price.py` | `PriceCheck`: price validity and coverage invariants |
+| `checks/ledger.py` | `LedgerCheck`: cash, shares, and account-total reconciliation |
+| `checks/execution.py` | `ExecutionCheck`: fills, fees, refused orders, and rebalance weights |
 | `checks/days.py` | `days`: stored dates as plain calendar days |
-| `checks/inputs.py` | point-in-time members, skipped stocks, benchmark coverage |
-| `checks/performance.py` | holdings count, weights, contributions, recalculated metrics, concentration |
-| `checks/prices.py` | bad prices, missing days, daily moves, stale prices |
-| `checks/year_gaps.py` | `year_gaps`: a year with no price data inside a ticker's span |
-| `checks/statements.py` | filed before use, statement jumps |
-| `checks/trades.py` | `PaperData`; ledger cash and shares, totals, fill prices, refused orders, fees, rebalance weights, paper vs backtest |
+| `checks/ledger.py` | `PaperData`, `LedgerCheck`: cash, shares, and account-total reconciliation |
+| `checks/execution.py` | `ExecutionCheck`: fill prices, refused orders, fees, and rebalance weights |
 
 ## Tests (`tests/`)
 
@@ -73,6 +75,6 @@ Run: `pytest` from the repo root (about 3 s, no MongoDB needed).
 | Database names | `providers/` |
 | Fees | `data_definitions/trading_costs.py` |
 | Paper trading rules (minimum trade, start cash) | `brokers/paper_book.py` |
-| A new check | a function in the matching `checks/` file returning `CheckResult` |
-| Market-specific check rules | `checks/settings.py` (`CheckSettings` fields) |
+| A new universal check | a pure function returning `CheckResult`, registered through the matching category enum |
+| Market-specific check rules | the consuming application |
 | Price update flow | `pipeline/price_updater.py` |

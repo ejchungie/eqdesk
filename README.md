@@ -57,11 +57,11 @@ flowchart LR
 | Region | `data_definitions/regions.py` | a market; prefixes its databases (`UNITED_STATES_prices`) |
 | Universe | `data_definitions/universe.py` | region + index size + how many to hold; its `name` (`<short>_<TYPE>_<size>`) names the book |
 | Strategy | consuming application | translates research into targets and provides a Universe |
-| Book | `book/book.py` | a strategy plus its databases: `with Book(strategy) as book:` |
+| Book | `book/book.py` | injectable façade over `BookReader` and `BookWriter`: `with Book(strategy) as book:` |
 | Providers | `providers/` | pick database names: `<REGION>_prices`, `<REGION>_financials`, `<strategy>_<universe>` |
 | Paper trading | `brokers/` | `Paper` broker, `BookLedger`, `PaperBook` (database `<strategy>_<universe>_paper`), `PaperReader` |
 | Price updates | `pipeline/price_updater.py` | `PriceUpdater(database, feed).update(tickers, today)` |
-| Checks | `checks/` | functions returning `CheckResult` (pass / warn / fail, message, rows) |
+| Checks | `checks/` | universal invariants grouped by category enums; each check returns a `CheckResult` |
 | Trading costs | `data_definitions/trading_costs.py` | buy and sell cost rates by region (estimates) |
 
 ### Data layout in MongoDB
@@ -77,10 +77,14 @@ flowchart LR
 ## Extending it
 
 - **A consuming application:** translate research into target allocations or orders, then pass them to the desk.
+- **Universal checks:** invoke `AllocationCheck`, `PriceCheck`, `LedgerCheck`, or `ExecutionCheck` at the
+  procedure boundary that owns the data being validated.
+- **Book services:** use `BookReader` for read-only access and `BookWriter` for persistence; `Book` remains the
+  compatibility façade and connection-lifecycle boundary.
 - **A data feed for PriceUpdater:** an object with `latest_day(today)`, `stocks(tickers, start, end)`,
   `benchmark(start, end)` (DataFrames with date and, for stocks, ticker), `errors` (dict) and `source` (str).
 - **A real broker:** subclass `BaseBroker`; record fills in a `BookLedger` so the trade checks still apply.
-- **Market rules for the checks:** fill a `CheckSettings` per region (daily move limit, stale days, ...).
+- **Research-specific market rules:** belong in the consuming application, not in eqdesk.
 - **A new region:** add a `Regions` member and its `trading_costs` entry.
 
 ## Known limits

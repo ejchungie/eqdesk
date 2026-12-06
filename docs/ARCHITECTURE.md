@@ -39,11 +39,11 @@ flowchart LR
 | Package | Owns | Rule |
 |---|---|---|
 | consuming application | factor calculations, research, and target construction | Uses only data known at the time |
-| `book/` | `Book`: what a strategy saves and reads | |
+| `book/` | `Book` façade, `BookReader`, and `BookWriter` | Read/write responsibilities stay separate |
 | `providers/` | Database names per region and kind (prices, statements, factors, books) | |
 | `brokers/` | `Paper` (the broker interface), `PaperBook` (trades with fees), `BookLedger`, `PaperReader` | Trading rules (minimum trade, start cash) live in `paper_book.py` |
 | `pipeline/` | `PriceUpdater`: adds new prices from a feed function you pass in | No downloads in the package |
-| `checks/` | One function per check, returning `CheckResult`; market rules in `CheckSettings` | |
+| `checks/` | Universal allocation, price, ledger, and execution checks grouped by category enums | |
 | `data_definitions/` | `Regions`, `Universe`, trading costs | |
 | `database/mongodb.py` | `MongoDb` | The only code that talks to MongoDB |
 
@@ -60,6 +60,8 @@ MongoDB server (default `localhost:27017`). There are no environment variables o
 - Branches: `main` (releases), `ai_dev` (agents) and `dev` (maintainer). `ai_dev` merges into `main` with `--no-ff`, on the maintainer's OK.
 - SemVer tags `vX.Y.Z` with a CHANGELOG entry. A tag on `main` publishes to PyPI (`.github/workflows/publish.yml`), and CI runs the tests (`ci.yml`).
 - The desk package remains independent of research-framework versions.
+- Universal checks are registered by category enum and invoked by the process that owns the data being validated;
+  the desk does not run a global research check suite.
 
 ## Where to start
 1. `src/eqdesk/book/contracts.py`: the strategy boundary.
