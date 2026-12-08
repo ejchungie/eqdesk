@@ -6,24 +6,34 @@ from typing import Any, Dict, List, Optional
 from pymongo import MongoClient, errors
 from pymongo.collection import Collection
 from pymongo import ASCENDING, DESCENDING
+from eqdesk.interfaces.database import DatabaseInterface
 # Configure basic logging
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("LocalMongoManager")
 
 
-class MongoDb:
+## TODO gotta hide most of these fields
+class MongoDb(DatabaseInterface):
     """One database by name. Call connect() before use and close() after (Book does both as a context manager)."""
 
-    def __init__(self, name: str, host: str = "localhost", port: int = 27017):
-        """Initializes a shared connection pool to the local MongoDB instance."""
+    def __init__(self, name: str, host: str = "localhost", port: int = 27017, uri: str = "",live: bool = False):
+        """Store connection settings; nothing connects until `connect()`.
+
+        With `live=True` the client connects to `uri`; otherwise to `host`:`port` with a 2-second timeout."""
+        super().__init__(name)
         self.host = host
         self.port = port
-        self.name = name
+        self.uri = uri
+        self.live = live
     
     def connect(self):
-        self.client: MongoClient = MongoClient(
-            host=self.host, port=self.port, serverSelectionTimeoutMS=2000
-        )
+        """Open the client and check the server answers; re-raises the timeout if it doesn't."""
+        if self.live == True:
+            self.client:  MongoClient = MongoClient(self.uri)
+        else:
+            self.client: MongoClient = MongoClient(
+                host=self.host, port=self.port, serverSelectionTimeoutMS=2000
+            )
         try:
             self.client.server_info()
             logger.info(f"Connected to MongoDB instance at {self.host}:{self.port}")
