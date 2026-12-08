@@ -1,6 +1,20 @@
 # Changelog
 
-## 0.3.0 (unreleased)
+## 0.4.0 (2026-12-08)
+
+Breaking: the package is rebuilt around definitions and interfaces. Code using 0.3.0 imports needs updating.
+
+- New `definitions/`: `Nation` (full name, short), `Universe` (nation, universe size), `CheckStatus` and `Check`
+  (`to_dict` / `from_dict`). All are frozen dataclasses.
+- New `interfaces/`: `StrategyInterface`, `Book`, `BrokerInterface`, `ProviderInterface`, `DatabaseInterface`.
+- `MongoDb` now implements `DatabaseInterface`.
+- Removed: `book/`, `brokers/`, `checks/`, `data_definitions/`, `pipeline/` and `providers/`.
+- Fixed: `MongoDb` could not be instantiated (abstract `name`); `interfaces/provider.py` imported a wrong path;
+  `Check.to_dict` saved the status as `"CheckStatus.PASS"` instead of `"pass"`.
+- Tests rewritten for the new packages; `MongoDb` is tested against a mock client.
+- Docs: a README per package and docstrings in the classes replace CODEMAP.md, docs/ and CODEX_NOTES.md.
+
+## 0.3.0
 
 - Removed FactorFrame and factor-strategy ownership from eqdesk.
 - Added the generic `BookStrategy` contract; factor-aware books and strategy interpretation now belong to the consuming application.
